@@ -1,0 +1,352 @@
+import React, { useState } from 'react';
+import { ShoppingCart, Menu, X, ChevronRight, ChevronLeft, Heart } from 'lucide-react';
+import { motion } from 'framer-motion';
+
+const App = () => {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [cartItems, setCartItems] = useState(0);
+  const [currentSlide, setCurrentSlide] = useState(0);
+
+  const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
+  const addToCart = () => setCartItems(prev => prev + 1);
+
+  const categories = [
+    { name: 'Dogs', image: 'https://placehold.co/500x400/3E2723/FFFFFF?text=Dogs', description: 'Premium canine essentials' },
+    { name: 'Cats', image: 'https://placehold.co/500x400/2E7D32/FFFFFF?text=Cats', description: 'Feline luxury collections' },
+    { name: 'Horses', image: 'https://placehold.co/500x400/1A237E/FFFFFF?text=Horses', description: 'Equestrian excellence' },
+    { name: 'Reptiles', image: 'https://placehold.co/500x400/5D4037/FFFFFF?text=Reptiles', description: 'Exotic habitat solutions' }
+  ];
+
+  const featuredProducts = [
+    { id: 1, name: 'Monogram Harness', price: '$185', image: 'https://placehold.co/300x300/3E2723/FFFFFF?text=Monogram' },
+    { id: 2, name: 'Caviar Carrier', price: '$295', image: 'https://placehold.co/300x300/2E7D32/FFFFFF?text=Caviar' },
+    { id: 3, name: 'Equestrian Saddle', price: '$1,200', image: 'https://placehold.co/300x300/1A237E/FFFFFF?text=Saddle' },
+    { id: 4, name: 'Terrarium Collection', price: '$450', image: 'https://placehold.co/300x300/5D4037/FFFFFF?text=Terrarium' }
+  ];
+
+  const slides = [
+    { title: 'Crafted for Companionship', subtitle: 'Where luxury meets unconditional love', bg: 'https://placehold.co/1600x800/3E2723/FFFFFF?text=WigglePaws' },
+    { title: 'Timeless Elegance', subtitle: 'Designed for every species, perfected for all', bg: 'https://placehold.co/1600x800/1A237E/FFFFFF?text=PetLuxury' },
+    { title: 'Heritage of Care', subtitle: 'Since 2023 - Artisanal pet craftsmanship', bg: 'https://placehold.co/1600x800/2E7D32/FFFFFF?text=Heritage' }
+  ];
+
+  const nextSlide = () => {
+    setCurrentSlide(prev => (prev + 1) % slides.length);
+  };
+
+  const prevSlide = () => {
+    setCurrentSlide(prev => (prev - 1 + slides.length) % slides.length);
+  };
+
+  return (
+    <div className="font-sans bg-[#F8F5F0] text-[#1A1A1A] overflow-x-hidden">
+      {/* Navigation */}
+      <nav className="fixed w-full bg-white/90 backdrop-blur-sm z-50 border-b border-[#D7CCC8]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between h-20 items-center">
+            <div className="flex items-center space-x-10">
+              <button onClick={toggleMenu} className="md:hidden text-[#3E2723]">
+                {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
+              </button>
+              <a href="#" className="text-2xl font-serif font-bold text-[#3E2723] tracking-wider">
+                WIGGLEPAWS
+              </a>
+              <div className="hidden md:flex space-x-8">
+                {['Collections', 'Craftsmanship', 'Journal', 'Boutiques'].map((item) => (
+                  <a key={item} href="#" className="text-sm font-medium tracking-wider hover:text-[#5D4037] transition-colors">
+                    {item}
+                  </a>
+                ))}
+              </div>
+            </div>
+            
+            <div className="hidden md:flex items-center space-x-6">
+              <button className="flex items-center space-x-2 hover:text-[#5D4037] transition-colors">
+                <Heart size={20} />
+                <span>Wishlist</span>
+              </button>
+              <button onClick={addToCart} className="relative flex items-center space-x-2 hover:text-[#5D4037] transition-colors">
+                <ShoppingCart size={20} />
+                <span>Bag</span>
+                {cartItems > 0 && (
+                  <span className="absolute -top-2 -right-2 bg-[#5D4037] text-white text-xs w-5 h-5 rounded-full flex items-center justify-center">
+                    {cartItems}
+                  </span>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+        
+        {/* Mobile Menu */}
+        {isMenuOpen && (
+          <motion.div 
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="md:hidden border-t border-[#D7CCC8] bg-white"
+          >
+            <div className="px-4 pt-4 pb-6 space-y-6">
+              {['Collections', 'Craftsmanship', 'Journal', 'Boutiques', 'Wishlist', 'Bag'].map((item) => (
+                <a key={item} href="#" className="block text-lg font-medium text-[#3E2723] hover:text-[#5D4037] py-2 border-b border-[#F5F5F5]">
+                  {item}
+                </a>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </nav>
+
+      {/* Hero Slider */}
+      <div className="relative h-screen mt-20 overflow-hidden">
+        {slides.map((slide, index) => (
+          <motion.div
+            key={index}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: currentSlide === index ? 1 : 0 }}
+            transition={{ duration: 0.8 }}
+            className={`absolute inset-0 bg-cover bg-center transition-opacity duration-1000 ${currentSlide === index ? 'opacity-100' : 'opacity-0'}`}
+            style={{ backgroundImage: `url(${slide.bg})` }}
+          >
+            <div className="absolute inset-0 bg-black/30"></div>
+            <div className="relative max-w-4xl mx-auto h-full flex flex-col justify-center px-6 text-white">
+              <motion.h1 
+                initial={{ y: 20, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ delay: 0.3 }}
+                className="text-5xl md:text-7xl font-serif font-light tracking-wide leading-tight mb-6"
+              >
+                {slide.title}
+              </motion.h1>
+              <motion.p 
+                initial={{ y: 20, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ delay: 0.5 }}
+                className="text-xl md:text-2xl font-light mb-10 max-w-2xl"
+              >
+                {slide.subtitle}
+              </motion.p>
+              <motion.div 
+                initial={{ y: 20, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ delay: 0.7 }}
+                className="flex space-x-6"
+              >
+                <button className="px-8 py-3 bg-white text-[#3E2723] font-medium tracking-wider hover:bg-[#F5F5F5] transition-colors">
+                  EXPLORE
+                </button>
+                <button className="px-8 py-3 bg-transparent border border-white text-white font-medium tracking-wider hover:bg-white/10 transition-colors">
+                  CATALOG
+                </button>
+              </motion.div>
+            </div>
+          </motion.div>
+        ))}
+        
+        <button 
+          onClick={prevSlide}
+          className="absolute left-8 top-1/2 transform -translate-y-1/2 bg-white/80 p-3 rounded-full shadow-lg hover:bg-white transition-colors z-10"
+        >
+          <ChevronLeft className="text-[#3E2723]" size={24} />
+        </button>
+        <button 
+          onClick={nextSlide}
+          className="absolute right-8 top-1/2 transform -translate-y-1/2 bg-white/80 p-3 rounded-full shadow-lg hover:bg-white transition-colors z-10"
+        >
+          <ChevronRight className="text-[#3E2723]" size={24} />
+        </button>
+        
+        <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 flex space-x-2">
+          {slides.map((_, index) => (
+            <button
+              key={index}
+              onClick={() => setCurrentSlide(index)}
+              className={`w-3 h-3 rounded-full transition-all ${currentSlide === index ? 'bg-white w-8' : 'bg-white/50'}`}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* Categories Section */}
+      <section className="py-24 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl font-serif font-light tracking-wide text-[#3E2723] mb-4">OUR UNIVERSE</h2>
+            <div className="w-24 h-1 bg-[#5D4037] mx-auto"></div>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            {categories.map((category, index) => (
+              <motion.div
+                key={category.name}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.1 }}
+                className="relative group overflow-hidden rounded-xl shadow-lg"
+              >
+                <img 
+                  src={category.image} 
+                  alt={category.name} 
+                  className="w-full h-96 object-cover transition-transform duration-500 group-hover:scale-110"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent flex flex-col justify-end p-8">
+                  <h3 className="text-3xl font-serif font-light text-white mb-2">{category.name}</h3>
+                  <p className="text-[#D7CCC8]">{category.description}</p>
+                  <button className="mt-4 flex items-center text-white font-medium tracking-wider group/btn">
+                    DISCOVER <ChevronRight className="ml-2 group-hover/btn:translate-x-1 transition-transform" size={18} />
+                  </button>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Featured Products */}
+      <section className="py-24 bg-[#F8F5F0]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl font-serif font-light tracking-wide text-[#3E2723] mb-4">CURATED SELECTION</h2>
+            <div className="w-24 h-1 bg-[#5D4037] mx-auto"></div>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+            {featuredProducts.map((product, index) => (
+              <motion.div
+                key={product.id}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.1 }}
+                className="bg-white rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-shadow"
+              >
+                <div className="relative group overflow-hidden">
+                  <img 
+                    src={product.image} 
+                    alt={product.name} 
+                    className="w-full h-80 object-cover transition-transform duration-500 group-hover:scale-110"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-end p-6">
+                    <button 
+                      onClick={addToCart}
+                      className="w-full bg-[#3E2723] text-white py-2 font-medium tracking-wider hover:bg-[#5D4037] transition-colors"
+                    >
+                      ADD TO BAG
+                    </button>
+                  </div>
+                </div>
+                <div className="p-6">
+                  <h3 className="text-xl font-serif font-light text-[#3E2723] mb-1">{product.name}</h3>
+                  <p className="text-[#5D4037] font-medium">{product.price}</p>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+          
+          <div className="text-center mt-16">
+            <button className="px-12 py-4 bg-[#3E2723] text-white font-medium tracking-wider hover:bg-[#5D4037] transition-colors">
+              VIEW ALL COLLECTIONS
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* Craftsmanship Section */}
+      <section className="py-24 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+            <div>
+              <h2 className="text-4xl font-serif font-light tracking-wide text-[#3E2723] mb-6">THE ARTISAN'S TOUCH</h2>
+              <p className="text-lg text-[#5D4037] mb-8 leading-relaxed">
+                Each piece in our collection is meticulously crafted by master artisans with decades of experience. We combine traditional techniques with innovative materials to create products that stand the test of time, ensuring both comfort and elegance for every companion.
+              </p>
+              <button className="flex items-center font-medium tracking-wider text-[#3E2723] hover:text-[#5D4037] transition-colors">
+                OUR CRAFTSMANSHIP <ChevronRight className="ml-2" size={18} />
+              </button>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              {[1, 2, 3, 4].map((i) => (
+                <div key={i} className={`aspect-square rounded-xl overflow-hidden ${i === 1 ? 'row-span-2' : ''}`}>
+                  <img 
+                    src={`https://placehold.co/600x600/${i === 1 ? '3E2723' : i === 2 ? '2E7D32' : i === 3 ? '1A237E' : '5D4037'}/FFFFFF?text=Craftsmanship`}
+                    alt="Artisan work" 
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="bg-[#1A1A1A] text-[#D7CCC8] pt-24 pb-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
+            <div>
+              <h3 className="text-xl font-serif font-light text-white mb-6">WIGGLEPAWS</h3>
+              <p className="mb-6">
+                Redefining luxury pet essentials since 2023. Where heritage craftsmanship meets modern companionship.
+              </p>
+              <div className="flex space-x-4">
+                {[1, 2, 3, 4].map((i) => (
+                  <div key={i} className="w-10 h-10 rounded-full bg-[#3E2723] flex items-center justify-center">
+                    <span className="font-medium">{i}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+            
+            <div>
+              <h4 className="text-lg font-medium text-white mb-6">NAVIGATION</h4>
+              <ul className="space-y-3">
+                {['Collections', 'Craftsmanship', 'Journal', 'Boutiques', 'Client Services'].map((item) => (
+                  <li key={item}>
+                    <a href="#" className="hover:text-white transition-colors">{item}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            
+            <div>
+              <h4 className="text-lg font-medium text-white mb-6">CUSTOMER CARE</h4>
+              <ul className="space-y-3">
+                {['Shipping & Returns', 'Care Guide', 'Product Authenticity', 'Repair Services', 'FAQ'].map((item) => (
+                  <li key={item}>
+                    <a href="#" className="hover:text-white transition-colors">{item}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            
+            <div>
+              <h4 className="text-lg font-medium text-white mb-6">CONTACT</h4>
+              <ul className="space-y-3">
+                <li>172 Rue du Faubourg Saint-Honoré</li>
+                <li>75008 Paris, France</li>
+                <li>+33 1 45 67 89 10</li>
+                <li>contact@wigglepaws.com</li>
+                <li className="mt-4">
+                  <button className="px-6 py-3 bg-[#3E2723] text-white font-medium hover:bg-[#5D4037] transition-colors">
+                    CLIENT SERVICES
+                  </button>
+                </li>
+              </ul>
+            </div>
+          </div>
+          
+          <div className="border-t border-[#3E2723] pt-8 flex flex-col md:flex-row justify-between items-center">
+            <p>© 2025 WigglePaws. All rights reserved.</p>
+            <div className="flex space-x-6 mt-4 md:mt-0">
+              {['Terms', 'Privacy', 'Accessibility', 'Sitemap'].map((item) => (
+                <a key={item} href="#" className="hover:text-white transition-colors">{item}</a>
+              ))}
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+};
+
+export default App;
